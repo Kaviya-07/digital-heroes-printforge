@@ -57,7 +57,7 @@ async function render(job, token, checkCancel) {
       if (await checkCancel()) { await finalizeCancel(job.id, token); return; }
       await recordRow(job.id, token, row.id, "processing");
       try {
-        const fitted = applyVariablePlaceholders(version.editor_json, fields, row.merged_data || row.row_data || {});
+        const fitted = await applyVariablePlaceholders(version.editor_json, fields, row.merged_data || row.row_data || {});
         await makeOutputs(row, fitted.editorJson, fitted.fittingMetadata);
         await recordRow(job.id, token, row.id, "completed", fitted.fittingMetadata);
       } catch (error) {

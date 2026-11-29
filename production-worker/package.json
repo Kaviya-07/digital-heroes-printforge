@@ -15,7 +15,8 @@
     "fabric": "^6.9.1",
     "file-type": "^22.3.0",
     "pdfkit": "^0.21.0",
-    "sharp": "^0.35.5"
+    "sharp": "^0.35.5",
+    "zod": "^4.6.7"
   },
   "devDependencies": {
     "esbuild": "^0.28.1"

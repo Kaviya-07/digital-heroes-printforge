@@ -1,5 +1,4 @@
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { fileTypeFromBuffer } from "file-type";
 import { supabaseAdmin } from "../config/supabase.js";
 import { createSignedUrl, removePrivateFile, uploadPrivateFile } from "./storage.service.js";
@@ -7,6 +6,8 @@ import ApiError from "../utils/ApiError.js";
 
 const TEMPLATE_BUCKET = "design-templates";
 const GALLERY_BUCKET = "gallery";
+let sharpRuntime;
+const loadSharp = () => sharpRuntime ||= import("sharp").then(module => module.default);
 const paging = (page, limit, count) => ({ page, limit, totalRecords: count || 0, totalPages: Math.ceil((count || 0) / limit) });
 const fail = (error, message = "Database operation failed") => {
   if (error) {
@@ -114,6 +115,7 @@ export async function saveTemplatePreview(adminId, id, dataUrl) {
   const detected = await fileTypeFromBuffer(buffer);
   if (detected?.mime !== "image/png") throw new ApiError(400, "Invalid preview image content.");
   const path = `${id}/${randomUUID()}.webp`;
+  const sharp = await loadSharp();
   const optimized = await sharp(buffer, { limitInputPixels: 16000000 }).rotate().webp({ quality: 84 }).toBuffer();
   await uploadPrivateFile({ bucket: TEMPLATE_BUCKET, path, buffer: optimized, contentType: "image/webp" });
   const { error } = await supabaseAdmin.from("design_templates").update({ preview_path: path }).eq("id", id);
@@ -166,6 +168,7 @@ export async function createGalleryItem(adminId, input, file) {
   if (file.size > 10 * 1024 * 1024) throw new ApiError(400, "Image must be 10 MB or smaller.");
   const detected = await fileTypeFromBuffer(file.buffer);
   if (!detected || !["image/png", "image/jpeg", "image/webp"].includes(detected.mime)) throw new ApiError(400, "Only PNG, JPG and WebP images are supported.");
+  const sharp = await loadSharp();
   let metadata;
   try { metadata = await sharp(file.buffer, { limitInputPixels: 40000000 }).metadata(); await sharp(file.buffer, { limitInputPixels: 40000000 }).stats(); }
   catch { throw new ApiError(400, "The uploaded file is not a valid image."); }

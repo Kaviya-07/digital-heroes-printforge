@@ -1,4 +1,4 @@
-import archiver from "archiver";
+import { ZipArchive } from "archiver";
 import { createWriteStream } from "node:fs";
 import { mkdir, readFile, rm, stat } from "node:fs/promises";
 import path from "node:path";
@@ -6,7 +6,7 @@ import path from "node:path";
 export async function createProductionZip(files, outputPath, manifest, maxBytes) {
   await mkdir(path.dirname(outputPath), { recursive: true });
   const output = createWriteStream(outputPath);
-  const archive = archiver("zip", { zlib: { level: 6 } });
+  const archive = new ZipArchive({ zlib: { level: 6 } });
   archive.pipe(output);
   archive.append(JSON.stringify(manifest, null, 2), { name: "manifest.json" });
   for (const file of files) archive.append(file.buffer, { name: file.name });

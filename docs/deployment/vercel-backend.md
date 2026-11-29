@@ -24,6 +24,10 @@ Canvas, Fabric and Archiver are production-worker dependencies in `production-wo
 
 Deploy the worker separately on a long-running Node.js host with compatible native Canvas, Sharp and font dependencies. In the worker's project directory, install packages, build with `npm run build`, then run `npm start`. Provide the same required Supabase and frontend environment keys, plus `PRODUCTION_WORKER_ENABLED=true`. The repository convenience command `npm run worker:production` can run it from the backend project.
 
+## Upload size limit
+
+Vercel Functions currently limit request bodies to 4.5 MB by default. This API has memory-upload routes that accept up to 10 MB or 20 MB, so those larger uploads will be rejected at Vercel's request boundary before Express can handle them. Vercel documents a 20 MiB public beta that requires Fluid Compute, a Pro or Enterprise Performance memory setting, and `VERCEL_SUPPORT_LARGE_REQUEST_BODY=1`; it still does not cover every 20 MB multipart upload because multipart framing also uses the request limit. For larger artwork, use direct authenticated uploads to Supabase Storage (then send the upload ID to the API), or host the API on a service without this request-body ceiling. See [Vercel Function limits](https://vercel.com/docs/functions/limitations#request-body-size).
+
 ## Local verification
 
 From `backend`, run `npm test` to exercise the API handler import, and `npm run start` to run the local listener. The local `.env` is loaded only in development; Vercel does not receive it automatically. The checked-in example is `backend/.env.example`.

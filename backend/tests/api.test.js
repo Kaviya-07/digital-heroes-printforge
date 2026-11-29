@@ -19,6 +19,7 @@ vi.mock("../src/config/supabase.js", () => ({
 
 import app from "../src/app.js";
 import vercelHandler from "../index.js";
+import { getStripe } from "../src/config/stripe.js";
 
 describe("public API smoke routes", () => {
   it("serves root and API health without touching database state", async () => {
@@ -42,5 +43,18 @@ describe("public API smoke routes", () => {
     expect(response.status).toBe(200);
     expect(response.body.status).toBe("connected");
     expect(supabaseAdmin.from).toHaveBeenCalledWith("products");
+  });
+
+  it("keeps health available without Stripe and rejects unconfigured payment operations", async () => {
+    const previousKey = process.env.STRIPE_SECRET_KEY;
+    process.env.STRIPE_SECRET_KEY = "";
+    try {
+      const health = await request(app).get("/api/health");
+      expect(health.status).toBe(200);
+      expect(() => getStripe()).toThrow("Stripe test payment is not configured");
+    } finally {
+      if (previousKey === undefined) delete process.env.STRIPE_SECRET_KEY;
+      else process.env.STRIPE_SECRET_KEY = previousKey;
+    }
   });
 });
