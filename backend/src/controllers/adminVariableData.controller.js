@@ -1,0 +1,13 @@
+import asyncHandler from "../utils/asyncHandler.js";
+import ApiResponse from "../utils/ApiResponse.js";
+import ApiError from "../utils/ApiError.js";
+import * as service from "../services/adminVariableData.service.js";
+import { idSchema, variableQuerySchema, rowsQuerySchema } from "../validators/adminVariableData.validator.js";
+const parse = (schema, value) => { const r = schema.safeParse(value); if (!r.success) throw new ApiError(400, "Invalid request parameters", r.error.issues.map(x => ({ field: x.path.join("."), message: x.message }))); return r.data; };
+export const summary = asyncHandler(async (_req, res) => res.json(new ApiResponse(200, await service.getVariableSummary(), "CSV summary loaded")));
+export const products = asyncHandler(async (_req, res) => res.json(new ApiResponse(200, await service.getVariableProducts(), "Products loaded")));
+export const list = asyncHandler(async (req, res) => res.json(new ApiResponse(200, await service.listVariableJobs(parse(variableQuerySchema, req.query)), "CSV jobs loaded")));
+export const detail = asyncHandler(async (req, res) => res.json(new ApiResponse(200, await service.getVariableJobDetails(parse(idSchema, req.params.jobId)), "CSV job loaded")));
+export const rows = asyncHandler(async (req, res) => res.json(new ApiResponse(200, await service.getVariableJobRows(parse(idSchema, req.params.jobId), parse(rowsQuerySchema, req.query)), "CSV rows loaded")));
+export const download = asyncHandler(async (req, res) => res.json(new ApiResponse(200, await service.getOriginalCsvUrl(parse(idSchema, req.params.jobId)), "Download link created")));
+export const errorsDownload = asyncHandler(async (req, res) => { const f = await service.getValidationErrorCsv(parse(idSchema, req.params.jobId)); res.setHeader("Content-Type", "text/csv; charset=utf-8"); res.setHeader("Content-Disposition", `attachment; filename="${f.filename}"`); res.send(f.csv); });

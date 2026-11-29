@@ -1,0 +1,2 @@
+const fields = [["queued", "Queued"], ["processing", "Processing"], ["completed", "Completed"], ["failed", "Failed"], ["cancelled", "Cancelled"], ["totalUnits", "Total units"]];
+export default function ProductionStats({ stats = {} }) { return <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">{fields.map(([key, name]) => <div key={key} className="rounded-xl border border-line bg-white p-4"><p className="text-xs text-muted">{name}</p><p className="mt-1 text-2xl font-semibold text-primary">{Number(stats[key] || 0).toLocaleString()}</p></div>)}</div>; }
