@@ -1,6 +1,5 @@
 import path from "node:path";
 import { randomUUID } from "node:crypto";
-import sharp from "sharp";
 import { fileTypeFromBuffer } from "file-type";
 
 import { supabaseAdmin } from "../config/supabase.js";
@@ -45,6 +44,7 @@ const inspectArtwork = async file => {
     }
 
     try {
+      const { default: sharp } = await import("sharp");
       const image = sharp(file.buffer, {
         limitInputPixels: 40000000,
       });

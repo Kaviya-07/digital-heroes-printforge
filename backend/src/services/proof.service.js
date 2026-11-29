@@ -1,6 +1,4 @@
 
-import sharp from "sharp";
-
 import {
   randomUUID,
   createHash,
@@ -52,6 +50,8 @@ const verifyAccess = (user, item) => {
 const prepareProofImage = async file => {
 
   try {
+
+    const { default: sharp } = await import("sharp");
 
     const image = sharp(file.buffer, {
       limitInputPixels: 40000000,

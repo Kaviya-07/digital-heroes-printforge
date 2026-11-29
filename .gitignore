@@ -13,3 +13,5 @@ test-results/
 Thumbs.db
 tmp/
 temp/
+production-worker/node_modules/
+production-worker/dist/

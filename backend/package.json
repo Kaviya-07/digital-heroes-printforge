@@ -6,7 +6,7 @@
     "test": "vitest run",
     "dev": "nodemon src/server.js",
     "start": "node src/server.js",
-    "worker:production": "node src/workers/production.worker.js"
+    "worker:production": "npm --prefix ../production-worker run dev"
   },
   "keywords": [],
   "author": "",
@@ -14,15 +14,12 @@
   "description": "",
   "dependencies": {
     "@supabase/supabase-js": "^2.119.2",
-    "archiver": "^8.0.0",
-    "canvas": "^3.2.3",
     "cors": "^2.8.6",
     "csv-parse": "^7.0.3",
     "decimal.js": "^10.6.0",
     "dotenv": "^18.0.10",
     "express": "^5.3.0",
     "express-rate-limit": "^8.7.5",
-    "fabric": "^6.9.1",
     "file-type": "^22.3.0",
     "helmet": "^8.3.0",
     "multer": "^2.5.0",

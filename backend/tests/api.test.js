@@ -18,9 +18,11 @@ vi.mock("../src/config/supabase.js", () => ({
 }));
 
 import app from "../src/app.js";
+import vercelHandler from "../index.js";
 
 describe("public API smoke routes", () => {
   it("serves root and API health without touching database state", async () => {
+    expect(vercelHandler).toBe(app);
     const root = await request(app).get("/");
     expect(root.status).toBe(200);
     expect(root.body.success).toBe(true);

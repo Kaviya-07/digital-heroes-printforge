@@ -1,0 +1,23 @@
+{
+  "name": "printforge-production-worker",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "esbuild ../backend/src/workers/production.worker.js --bundle --packages=external --platform=node --format=esm --outfile=dist/worker.js",
+    "start": "node dist/worker.js",
+    "dev": "npm run build && npm start"
+  },
+  "dependencies": {
+    "@supabase/supabase-js": "^2.119.2",
+    "archiver": "^8.0.0",
+    "canvas": "^3.2.3",
+    "dotenv": "^18.0.10",
+    "fabric": "^6.9.1",
+    "file-type": "^22.3.0",
+    "pdfkit": "^0.21.0",
+    "sharp": "^0.35.5"
+  },
+  "devDependencies": {
+    "esbuild": "^0.28.1"
+  }
+}

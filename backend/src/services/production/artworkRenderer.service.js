@@ -1,15 +1,15 @@
 import { existsSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import path from "node:path";
-import { registerFont, createCanvas } from "canvas";
-import { FabricObject, StaticCanvas } from "fabric/node";
-import sharp from "sharp";
 import workerConfig from "../../config/productionWorker.js";
 import ApiError from "../../utils/ApiError.js";
 import { calculatePrintDimensions } from "../../utils/printDimensions.js";
 import { resolveInlineImage } from "./assetResolver.service.js";
 
-FabricObject.customProperties = [...new Set([...(FabricObject.customProperties || []), "id", "name", "placeholderKey"] )];
+let registerFont;
+let StaticCanvas;
+let sharp;
+let rendererRuntime;
 const MAX_OBJECTS = 500;
 const MAX_IMAGE_PIXELS = 40_000_000;
 const allowedObjects = new Set(["text", "textbox", "i-text", "image", "rect", "circle", "ellipse", "line", "triangle", "polygon", "polyline", "path", "group"]);
@@ -20,6 +20,21 @@ const windowsFontFile = new Map([
   ["Tahoma", ["tahoma.ttf", "tahomabd.ttf"]], ["Impact", ["impact.ttf", "impact.ttf"]],
 ]);
 const registered = new Set();
+
+async function ensureRendererRuntime() {
+  if (!rendererRuntime) {
+    rendererRuntime = Promise.all([import("canvas"), import("fabric/node"), import("sharp")]).then(([canvas, fabric, sharpModule]) => {
+      registerFont = canvas.registerFont;
+      StaticCanvas = fabric.StaticCanvas;
+      sharp = sharpModule.default;
+      fabric.FabricObject.customProperties = [...new Set([...(fabric.FabricObject.customProperties || []), "id", "name", "placeholderKey"] )];
+    }).catch(error => {
+      rendererRuntime = null;
+      throw new ApiError(503, `Native production renderer is unavailable: ${error.message}`, [{ field: "RENDERER_UNAVAILABLE", message: "Install the worker's native canvas dependencies for this operating system." }]);
+    });
+  }
+  await rendererRuntime;
+}
 
 function invalid(message, category = "INVALID_APPROVED_SOURCE") { throw new ApiError(422, message, [{ field: category, message }]); }
 
@@ -100,6 +115,7 @@ function canvasJson(version, assetList) {
 }
 
 export async function preflightArtwork(version, assetList, { maxPixels = workerConfig.maxRenderPixels } = {}) {
+  await ensureRendererRuntime();
   const dimensions = calculatePrintDimensions({ widthMm: version.width_mm, heightMm: version.height_mm, bleedMm: version.bleed_mm, dpi: version.print_dpi, maxPixels });
   const json = canvasJson(version, assetList);
   const expectedEditorWidth = Math.round((dimensions.fullWidthMm / 25.4) * 96);

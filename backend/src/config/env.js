@@ -23,12 +23,18 @@ const envSchema = z.object({
 const result = envSchema.safeParse(process.env);
 
 if (!result.success) {
-  console.error(
-    "Invalid environment configuration:",
+  const invalidKeys = Object.keys(
     result.error.flatten().fieldErrors
   );
 
-  throw new Error("Environment validation failed");
+  console.error(
+    "Invalid environment configuration for keys:",
+    invalidKeys.join(", ")
+  );
+
+  throw new Error(
+    `Environment validation failed for keys: ${invalidKeys.join(", ")}`
+  );
 }
 
 const env = result.data;

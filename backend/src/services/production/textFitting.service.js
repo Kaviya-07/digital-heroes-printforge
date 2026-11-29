@@ -1,4 +1,3 @@
-import { createCanvas } from "canvas";
 import ApiError from "../../utils/ApiError.js";
 
 function fail(message, field = "TEXT_FIT_FAILED") { throw new ApiError(422, message, [{ field, message }]); }
@@ -29,7 +28,8 @@ function textLayout(context, text, width, fontSize, lineHeight, charSpacing) {
   return { lines, height: Math.max(1, lines.length) * fontSize * lineHeight };
 }
 
-export function applyVariablePlaceholders(editorJson, fields, mergedData) {
+export async function applyVariablePlaceholders(editorJson, fields, mergedData) {
+  const { createCanvas } = await import("canvas");
   const json = structuredClone(editorJson);
   const objects = [];
   const visit = list => { for (const item of list || []) { objects.push(item); if (Array.isArray(item.objects)) visit(item.objects); } };
