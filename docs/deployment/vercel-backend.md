@@ -18,6 +18,10 @@ Set these in Vercel Project Settings > Environment Variables for every environme
 
 Stripe routes additionally need `STRIPE_SECRET_KEY` and `STRIPE_WEBHOOK_SECRET`. `PORT` and `NODE_ENV` are managed/defaulted by the platform. Keep strict Zod environment validation enabled. A missing or invalid required key makes the module fail during cold start, before `/api/health` can run. The API logs invalid key names only; check Vercel Function Logs after a failed invocation.
 
+## Stripe test payments
+
+In the Stripe Dashboard, switch to test mode and create a webhook endpoint at `https://digital-heroes-printforge-backend.vercel.app/api/payments/webhook`. Subscribe it to exactly `checkout.session.completed`, `checkout.session.async_payment_succeeded`, and `checkout.session.expired`. Copy that endpoint's signing secret into the backend Vercel project's `STRIPE_WEBHOOK_SECRET`. Set a test-mode `sk_test_...` secret in `STRIPE_SECRET_KEY`; this application deliberately rejects live-mode keys and webhook events. Set `FRONTEND_URL` to `https://digital-heroes-printforge.vercel.app`. Keep both Stripe secrets backend-only, and redeploy after changing Vercel environment variables. The frontend project uses `VITE_API_URL=https://digital-heroes-printforge-backend.vercel.app/api`.
+
 ## Native rendering warning and worker
 
 Canvas, Fabric and Archiver are production-worker dependencies in `production-worker/package.json`; they are absent from the API lockfile. The renderer imports Canvas, Fabric and Sharp only when rendering starts. The `canvas` install-script warning belongs to the worker dependency set and does not explain an API health failure by itself.
